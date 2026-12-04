@@ -1,12 +1,25 @@
 
+import { Suspense } from "react";
+import { redirect } from "next/navigation";
+import { connection } from "next/server";
+
 import Sidebar from "@/components/layout/sidebar";
 import Header from "@/components/layout/header";
+import { getAuthUser } from "@/lib/auth";
 
-export default function DashboardLayout({
+async function AuthenticatedDashboard({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  await connection();
+
+  const user = await getAuthUser();
+
+  if (!user) {
+    redirect("/login");
+  }
+
   return (
     <div className="min-h-screen bg-[#F8FAFC]">
       <Sidebar />
@@ -19,5 +32,19 @@ export default function DashboardLayout({
         </main>
       </div>
     </div>
+  );
+}
+
+export default function DashboardLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <Suspense fallback={<div className="p-6">Loading dashboard...</div>}>
+      <AuthenticatedDashboard>
+        {children}
+      </AuthenticatedDashboard>
+    </Suspense>
   );
 }

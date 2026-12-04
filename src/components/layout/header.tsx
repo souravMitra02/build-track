@@ -1,12 +1,38 @@
-
+"use client";
 import {
   Bell,
   Search,
+  LogOut,
   ChevronDown,
   CalendarDays,
 } from "lucide-react";
-
+import { useRouter } from "next/navigation";
 export default function Header() {
+
+  const router = useRouter();
+
+  
+async function handleLogout() {
+  try {
+    const response = await fetch("/api/auth/logout", {
+      method: "POST",
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.message || "Logout failed");
+    }
+
+    router.replace("/login");
+    router.refresh();
+  } catch (error) {
+    console.error("Logout Error:", error);
+    alert("Logout failed. Please try again.");
+  }
+}
+
+
   return (
     <header className="flex h-20 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-8">
       <div className="min-w-0">
@@ -51,6 +77,13 @@ export default function Header() {
             size={16}
             className="hidden text-slate-500 sm:block"
           />
+        </button>
+        <button
+          onClick={handleLogout}
+          className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-red-600 hover:bg-red-50"
+        >
+          <LogOut size={18} />
+          Logout
         </button>
       </div>
     </header>
