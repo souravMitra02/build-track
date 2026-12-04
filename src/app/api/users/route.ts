@@ -105,3 +105,36 @@ export async function POST(request: NextRequest) {
     );
   }
 }
+
+export async function GET() {
+  try {
+    const currentUser = await getAuthUser();
+
+    if (!currentUser || currentUser.role !== "admin") {
+      return NextResponse.json(
+        { success: false, message: "Admin access required" },
+        { status: 403 }
+      );
+    }
+
+    await connectDB();
+
+    const users = await User.find()
+      .select("-password")
+      .sort({ createdAt: -1 })
+      .lean();
+
+    return NextResponse.json({
+      success: true,
+      totalUsers: users.length,
+      users,
+    });
+  } catch (error) {
+    console.error("Get Users Error:", error);
+
+    return NextResponse.json(
+      { success: false, message: "Failed to fetch users" },
+      { status: 500 }
+    );
+  }
+}
